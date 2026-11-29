@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by <login>.*
+*This project has been created as part of the 42 curriculum by <hevieira>.*
 
 # Call Me Maybe
 
@@ -108,16 +108,15 @@ nothing depends on the example functions.
 - <What you tested: the provided examples, a different function set,
   missing file, invalid JSON, empty prompt list, special characters,
   large numbers.>
-- <How you checked output: JSON validity, key names, types.>
+-
 
 ## Resources
 
 - Qwen3 model card on Hugging Face.
 - Documentation of pydantic, uv, flake8 and mypy.
 - Articles and tutorials on constrained decoding and tokenization:
-  <list the ones you actually read>.
 
-**Use of AI:** <State honestly which tasks you used AI for (for example:
+
+**Use of AI:** 
 explaining tokenization and logits, reviewing code, drafting
-boilerplate such as the Makefile) and which parts you wrote and
-understood yourself.>
+boilerplate such as the Makefile.
