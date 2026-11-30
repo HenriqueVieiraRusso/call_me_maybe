@@ -1,4 +1,4 @@
-"""Loading and validating the input files."""
+"""Loading and validating the inpu                   t files."""
 
 import json
 import sys
