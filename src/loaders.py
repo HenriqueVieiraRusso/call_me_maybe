@@ -1,4 +1,4 @@
-"""Loading and validating the inpu                   t files."""
+"""Loading and validating the input files."""
 
 import json
 import sys
@@ -6,7 +6,7 @@ from typing import Any, List
 
 from pydantic import ValidationError
 
-from .models import FunctionDefinition, TestPrompt
+from .models import FunctionDefinition, PromptInput
 
 
 def _read_json_array(path: str) -> List[Any]:
@@ -20,24 +20,27 @@ def _read_json_array(path: str) -> List[Any]:
         sys.exit(f"Error: invalid JSON in {path}: {e}")
     except (OSError, UnicodeDecodeError) as e:
         sys.exit(f"Error: cannot read {path}: {e}")
-    if not isinstance(data, list) or not data:
-        sys.exit(f"Error: {path} must contain a non-empty JSON array")
+    if not isinstance(data, list):
+        sys.exit(f"Error: {path} must contain a JSON array")
     return data
 
 
 def load_functions(path: str) -> List[FunctionDefinition]:
     """Load and validate the function definitions."""
     try:
-        return [FunctionDefinition.model_validate(x)
-                for x in _read_json_array(path)]
+        functions = [FunctionDefinition.model_validate(x)
+                     for x in _read_json_array(path)]
     except ValidationError as e:
         sys.exit(f"Error: bad function definition in {path}:\n{e}")
+    if not functions:
+        sys.exit(f"Error: {path} defines no functions")
+    return functions
 
 
-def load_prompts(path: str) -> List[TestPrompt]:
-    """Load and validate the test prompts."""
+def load_prompts(path: str) -> List[PromptInput]:
+    """Load and validate the prompts (an empty list is allowed)."""
     try:
-        return [TestPrompt.model_validate(x)
+        return [PromptInput.model_validate(x)
                 for x in _read_json_array(path)]
     except ValidationError as e:
         sys.exit(f"Error: bad prompt entry in {path}:\n{e}")

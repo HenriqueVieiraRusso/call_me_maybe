@@ -1,12 +1,20 @@
 """Entry point: python -m src."""
 
 import argparse
+import json
+import os
+import sys
+from typing import Any, Dict, List
 
+from llm_sdk import Small_LLM_Model
+
+from .decoding import build_table
 from .loaders import load_functions, load_prompts
+from .pipeline import call_function
 
 
 def main() -> None:
-    """Parse arguments and run the function-calling pipeline."""
+    """Parse arguments, run every prompt and write the output file."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--functions_definition",
                         default="data/input/functions_definition.json")
@@ -18,7 +26,31 @@ def main() -> None:
 
     functions = load_functions(args.functions_definition)
     prompts = load_prompts(args.input)
-    print(f"{len(functions)} functions, {len(prompts)} prompts")
+
+    results: List[Dict[str, Any]] = []
+    if prompts:
+        try:
+            model = Small_LLM_Model()
+            table = build_table(model)
+        except Exception as e:
+            sys.exit(f"Error: cannot load the model: {e}")
+        for p in prompts:
+            try:
+                name, params = call_function(model, table, functions,
+                                             p.prompt)
+            except Exception as e:
+                print(f"Skipped {p.prompt!r}: {e}", file=sys.stderr)
+                continue
+            results.append({"prompt": p.prompt, "name": name,
+                            "parameters": params})
+
+    try:
+        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+        with open(args.output, "w", encoding="utf-8") as f:
+            json.dump(results, f, indent=2, ensure_ascii=False)
+    except OSError as e:
+        sys.exit(f"Error: cannot write {args.output}: {e}")
+    print(f"Wrote {len(results)} calls to {args.output}")
 
 
 if __name__ == "__main__":

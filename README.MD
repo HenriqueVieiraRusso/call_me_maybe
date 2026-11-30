@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by <hevieira>.*
+*This project has been created as part of the 42 curriculum by hevieira.*
 
 # Call Me Maybe
 
