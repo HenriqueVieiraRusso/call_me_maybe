@@ -15,9 +15,17 @@ members = ["llm_sdk"]
 [tool.uv.sources]
 llm-sdk = { workspace = true }
 
+[tool.mypy]
+exclude = ['^llm_sdk/', '^\.cache/', '^\.venv/']
+
 [[tool.mypy.overrides]]
-module = ["llm_sdk", "llm_sdk.*"]
-ignore_errors = true
+module = [
+    "llm_sdk", "llm_sdk.*",
+    "torch", "torch.*",
+    "transformers", "transformers.*",
+]
+follow_imports = "skip"
+ignore_missing_imports = true
 
 [dependency-groups]
 dev = [
