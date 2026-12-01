@@ -1,5 +1,6 @@
 """Entry point: python -m src."""
 
+
 import argparse
 import json
 import os
@@ -14,7 +15,7 @@ from .pipeline import call_function
 
 
 def main() -> None:
-    """Parse arguments, run every prompt and write the output file."""
+    """Parse arguments and run the function-calling pipeline."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--functions_definition",
                         default="data/input/functions_definition.json")
@@ -26,6 +27,7 @@ def main() -> None:
 
     functions = load_functions(args.functions_definition)
     prompts = load_prompts(args.input)
+    print(f"{len(functions)} functions, {len(prompts)} prompts")
 
     results: List[Dict[str, Any]] = []
     if prompts:
@@ -51,7 +53,6 @@ def main() -> None:
     except OSError as e:
         sys.exit(f"Error: cannot write {args.output}: {e}")
     print(f"Wrote {len(results)} calls to {args.output}")
-
 
 if __name__ == "__main__":
     main()

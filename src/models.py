@@ -28,7 +28,7 @@ class FunctionDefinition(BaseModel):
     returns: ReturnSpec
 
 
-class TestPrompt(BaseModel):
+class PromptInput(BaseModel):
     """One entry of function_calling_tests.json."""
 
     prompt: str
