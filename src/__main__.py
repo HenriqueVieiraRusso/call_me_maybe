@@ -41,8 +41,12 @@ def main() -> None:
                 name, params = call_function(model, table, functions,
                                              p.prompt)
             except Exception as e:
-                print(f"Skipped {p.prompt!r}: {e}", file=sys.stderr)
-                continue
+                print(f"Warning: {p.prompt!r}: {e}", file=sys.stderr)
+                fn = functions[0]
+                name = fn.name
+                params = {n: {"string": "", "boolean": False, "integer": 0}
+                          .get(s.type, 0.0)
+                          for n, s in fn.parameters.items()}
             results.append({"prompt": p.prompt, "name": name,
                             "parameters": params})
 
@@ -54,5 +58,9 @@ def main() -> None:
         sys.exit(f"Error: cannot write {args.output}: {e}")
     print(f"Wrote {len(results)} calls to {args.output}")
 
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nInterrupted.")

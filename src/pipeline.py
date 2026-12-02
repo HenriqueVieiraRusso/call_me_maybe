@@ -31,8 +31,14 @@ def check_number(text: str, integer: bool) -> str:
 
 
 def check_string(text: str) -> str:
-    """Text can be anything except a double quote (it ends the string)."""
-    return INVALID if '"' in text else COMPLETE
+    """Text must be the inside of a valid JSON string."""
+    try:
+        json.loads('"' + text + '"')
+        return COMPLETE
+    except json.JSONDecodeError:
+        if re.search(r'\\(u[0-9a-fA-F]{0,3})?$', text):
+            return PARTIAL          # escape not finished yet
+        return INVALID
 
 
 def build_prompt(prompt: str, functions: List[FunctionDefinition]) -> str:
@@ -59,7 +65,8 @@ def read_value(model: Small_LLM_Model, table: Dict[int, str],
     text = generate(model, table, ids,
                     lambda t: check_number(t, kind == "integer"),
                     [",", "}"])
-    return int(text) if kind == "integer" else float(text)
+    if kind == "string":
+        return json.loads('"' + generate(...) + '"')
 
 
 def call_function(model: Small_LLM_Model, table: Dict[int, str],

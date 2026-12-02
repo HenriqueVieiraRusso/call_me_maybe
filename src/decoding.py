@@ -42,7 +42,7 @@ def generate(model: Small_LLM_Model, table: Dict[int, str], ids: List[int],
             text = table.get(int(tok))
             if text is None:
                 continue
-            if text in stops and check(out) == COMPLETE:
+            if any(text.startswith(s) for s in stops) and check(out) == COMPLETE:
                 return out
             if check(out + text) != INVALID:
                 ids.append(int(tok))

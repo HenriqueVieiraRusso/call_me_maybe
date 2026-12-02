@@ -10,7 +10,7 @@ ParamType = Literal["number", "integer", "string", "boolean"]
 class ParameterSpec(BaseModel):
     """Type of a single function parameter."""
 
-    type: ParamType
+    type: str
 
 
 class ReturnSpec(BaseModel):
