@@ -1,20 +1,12 @@
 """Pydantic models for the input files."""
 
-from typing import Dict, Literal
+from typing import Dict
 
 from pydantic import BaseModel
 
-ParamType = Literal["number", "integer", "string", "boolean"]
-
 
 class ParameterSpec(BaseModel):
-    """Type of a single function parameter."""
-
-    type: str
-
-
-class ReturnSpec(BaseModel):
-    """Type of a function's return value."""
+    """Type of one function parameter, e.g. "number" or "string"."""
 
     type: str
 
@@ -25,7 +17,7 @@ class FunctionDefinition(BaseModel):
     name: str
     description: str
     parameters: Dict[str, ParameterSpec]
-    returns: ReturnSpec
+    returns: ParameterSpec
 
 
 class PromptInput(BaseModel):

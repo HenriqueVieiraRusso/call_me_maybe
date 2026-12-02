@@ -1,5 +1,4 @@
-"""Entry point: python -m src."""
-
+"""Entry point: uv run python -m src."""
 
 import argparse
 import json
@@ -11,11 +10,27 @@ from llm_sdk import Small_LLM_Model
 
 from .decoding import build_table
 from .loaders import load_functions, load_prompts
+from .models import FunctionDefinition
 from .pipeline import call_function
+
+DEFAULTS: Dict[str, Any] = {"number": 0.0, "integer": 0, "boolean": False}
+
+
+def fallback(function: FunctionDefinition) -> Dict[str, Any]:
+    """Build default arguments, used only if decoding fails.
+
+    Args:
+        function: The function to build arguments for.
+
+    Returns:
+        A dict with a default value for every parameter.
+    """
+    return {n: DEFAULTS.get(p.type, "")
+            for n, p in function.parameters.items()}
 
 
 def main() -> None:
-    """Parse arguments and run the function-calling pipeline."""
+    """Read the inputs, call the model for each prompt, write the output."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--functions_definition",
                         default="data/input/functions_definition.json")
@@ -42,11 +57,7 @@ def main() -> None:
                                              p.prompt)
             except Exception as e:
                 print(f"Warning: {p.prompt!r}: {e}", file=sys.stderr)
-                fn = functions[0]
-                name = fn.name
-                params = {n: {"string": "", "boolean": False, "integer": 0}
-                          .get(s.type, 0.0)
-                          for n, s in fn.parameters.items()}
+                name, params = functions[0].name, fallback(functions[0])
             results.append({"prompt": p.prompt, "name": name,
                             "parameters": params})
 
