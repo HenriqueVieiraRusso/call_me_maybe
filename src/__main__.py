@@ -42,24 +42,22 @@ def main() -> None:
 
     functions = load_functions(args.functions_definition)
     prompts = load_prompts(args.input)
-    print(f"{len(functions)} functions, {len(prompts)} prompts")
+
+    try:
+        model = Small_LLM_Model(device="cpu")
+        table = build_table(model)
+    except Exception as e:
+        sys.exit(f"Error: cannot load the model: {e}")
 
     results: List[Dict[str, Any]] = []
-    if prompts:
+    for p in prompts:
         try:
-            model = Small_LLM_Model()
-            table = build_table(model)
+            name, params = call_function(model, table, functions, p.prompt)
         except Exception as e:
-            sys.exit(f"Error: cannot load the model: {e}")
-        for p in prompts:
-            try:
-                name, params = call_function(model, table, functions,
-                                             p.prompt)
-            except Exception as e:
-                print(f"Warning: {p.prompt!r}: {e}", file=sys.stderr)
-                name, params = functions[0].name, fallback(functions[0])
-            results.append({"prompt": p.prompt, "name": name,
-                            "parameters": params})
+            print(f"Warning: {p.prompt!r}: {e}", file=sys.stderr)
+            name, params = functions[0].name, fallback(functions[0])
+        results.append({"prompt": p.prompt, "name": name,
+                        "parameters": params})
 
     try:
         os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
