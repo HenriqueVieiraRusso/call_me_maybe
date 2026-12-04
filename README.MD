@@ -42,14 +42,20 @@ packages and the model) is kept in `sgoinfre`.
    uv --version
    ```
 
-3. Send every download to `sgoinfre` (run inside the project folder):
+3. Keep every download in `sgoinfre`, in one place per account, so it is
+   downloaded only once and shared by every project:
 
    ```
    export UV_PYTHON_INSTALL_DIR="/sgoinfre/$USER/.local/share/uv/python"
-   export UV_CACHE_DIR="$PWD/.cache/uv"
-   export HF_HOME="$PWD/.cache/huggingface"
-   export PIP_CACHE_DIR="$PWD/.cache/pip"
+   export UV_CACHE_DIR="/sgoinfre/$USER/.cache/uv"
+   export HF_HOME="/sgoinfre/$USER/.cache/huggingface"
+   export PIP_CACHE_DIR="/sgoinfre/$USER/.cache/pip"
+   export HF_HUB_DISABLE_XET=1
+   export HF_HUB_DOWNLOAD_TIMEOUT=60
    ```
+
+   The last two lines make the model download use a normal, faster
+   connection and wait longer before timing out on a slow network.
 
 4. Install the dependencies and run (the first run downloads the model):
 
@@ -58,9 +64,13 @@ packages and the model) is kept in `sgoinfre`.
    make run
    ```
 
-`export` only lasts in the current terminal. In a new terminal, go to the
-project folder and repeat the `export PATH` line and step 3, then
-`make run`.
+`export` only lasts in the current terminal. In a new terminal, repeat
+the `export PATH` line and step 3, then `make run`.
+
+The first `make` and `make run` download several GB (packages and the
+model). This depends on the network and is not part of the running time.
+If the download times out, run `make run` again: it continues where it
+stopped.
 
 ### Installing on a personal computer
 
@@ -96,8 +106,8 @@ Input `[{"prompt": "Greet shrek"}]` gives
 ## Algorithm explanation
 
 For each step, the model returns a score (logit) for each of its ~150,000
-tokens. Every token that would break the rules gets **-infinity**, then
-the highest remaining score (**argmax**) is taken.
+tokens. Every token that would break the rules is excluded, as if its
+score were **-infinity**, and the highest-scoring allowed token is taken.
 
 1. At startup, every token id from the vocabulary file is decoded to its
    text (`build_table`), to know what each token would add.
