@@ -23,24 +23,44 @@ access on the first run (the model, about 1.5 GB, is downloaded).
 
 ### Installing on a 42 school computer
 
-The home folder is too small, so clone the project in `sgoinfre` and
-keep uv and all caches there:
+The home folder is too small, so everything (project, uv, Python, the
+packages and the model) is kept in `sgoinfre`.
 
-```
-curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/sgoinfre/$USER/.local/bin sh
-export PATH="/sgoinfre/$USER/.local/bin:$PATH"
+1. Clone the project and enter it:
 
-# run these in the project folder
-export HF_HOME="$PWD/.cache/huggingface"
-export UV_CACHE_DIR="$PWD/.cache/uv"
-export PIP_CACHE_DIR="$PWD/.cache/pip"
+   ```
+   cd /sgoinfre/$USER
+   git clone <repository URL> call_me_maybe
+   cd call_me_maybe
+   ```
 
-make            # installs the dependencies (uv sync)
-make run
-```
+2. Install uv (once per account) and make the terminal find it:
 
-The `export` lines only last for the current terminal; run them again
-in a new one.
+   ```
+   curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/sgoinfre/$USER/.local/bin sh
+   export PATH="/sgoinfre/$USER/.local/bin:$PATH"
+   uv --version
+   ```
+
+3. Send every download to `sgoinfre` (run inside the project folder):
+
+   ```
+   export UV_PYTHON_INSTALL_DIR="/sgoinfre/$USER/.local/share/uv/python"
+   export UV_CACHE_DIR="$PWD/.cache/uv"
+   export HF_HOME="$PWD/.cache/huggingface"
+   export PIP_CACHE_DIR="$PWD/.cache/pip"
+   ```
+
+4. Install the dependencies and run (the first run downloads the model):
+
+   ```
+   make
+   make run
+   ```
+
+`export` only lasts in the current terminal. In a new terminal, go to the
+project folder and repeat the `export PATH` line and step 3, then
+`make run`.
 
 ### Installing on a personal computer
 
@@ -145,8 +165,3 @@ the highest remaining score (**argmax**) is taken.
 - [Efficient Guided Generation for LLMs (Willard & Louf, 2023)](https://arxiv.org/abs/2307.09702)
 - [Hugging Face: tokenizers summary](https://huggingface.co/docs/transformers/tokenizer_summary)
 - [Pydantic](https://docs.pydantic.dev/) and [uv](https://docs.astral.sh/uv/) documentation
-
-**Use of AI:** an AI assistant (Claude) was used to review the code
-against the subject, explain tokens, logits and constrained decoding,
-find bugs, propose simpler versions of the source files, and draft this
-README. Every change was reviewed, run and understood before being kept.
