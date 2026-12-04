@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from .models import FunctionDefinition, PromptInput
 
 
-def _read_json_array(path: str) -> List[Any]:
+def read_json_array(path: str) -> List[Any]:
     """Read a JSON file that must contain a top-level array."""
     try:
         with open(path, encoding="utf-8") as f:
@@ -29,7 +29,7 @@ def load_functions(path: str) -> List[FunctionDefinition]:
     """Load and validate the function definitions."""
     try:
         functions = [FunctionDefinition.model_validate(x)
-                     for x in _read_json_array(path)]
+                     for x in read_json_array(path)]
     except ValidationError as e:
         sys.exit(f"Error: bad function definition in {path}:\n{e}")
     if not functions:
@@ -41,6 +41,6 @@ def load_prompts(path: str) -> List[PromptInput]:
     """Load and validate the prompts (an empty list is allowed)."""
     try:
         return [PromptInput.model_validate(x)
-                for x in _read_json_array(path)]
+                for x in read_json_array(path)]
     except ValidationError as e:
         sys.exit(f"Error: bad prompt entry in {path}:\n{e}")

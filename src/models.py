@@ -1,14 +1,18 @@
 """Pydantic models for the input files."""
 
-from typing import Dict
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel
 
 
 class ParameterSpec(BaseModel):
-    """Type of one function parameter, e.g. "number" or "string"."""
+    """Type of one function parameter, e.g. "number" or "string".
+
+    enum, if present, lists the only allowed values (strings).
+    """
 
     type: str
+    enum: Optional[List[str]] = None
 
 
 class FunctionDefinition(BaseModel):

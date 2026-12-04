@@ -64,7 +64,7 @@ def call_function(model: Small_LLM_Model, table: Dict[int, str],
     """
     ids = encode(model, build_prompt(prompt, functions))
     names = [f.name for f in functions]
-    name = generate(model, table, ids, "name", names)
+    name = generate(model, table, ids, "choice", names)
     function = functions[names.index(name)]
 
     params: Dict[str, Any] = {}
@@ -73,7 +73,10 @@ def call_function(model: Small_LLM_Model, table: Dict[int, str],
         quote = "" if spec.type in NOT_QUOTED else '"'
         forced += json.dumps(pname) + ": " + quote
         ids += encode(model, forced)
-        text = generate(model, table, ids, spec.type, names)
+        if spec.enum and spec.type == "string":
+            text = generate(model, table, ids, "choice", spec.enum)
+        else:
+            text = generate(model, table, ids, spec.type, [])
         params[pname] = convert(spec.type, text)
         forced = quote + ", "
     return name, params

@@ -1,7 +1,7 @@
 [
   {
-    "name": "fn_add_numbers",
-    "description": "Add two numbers together and return their sum.",
+    "name": "fn__do_nothing",
+    "description": "",
     "parameters": {
       "a": {
         "type": "number"

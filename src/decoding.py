@@ -38,7 +38,7 @@ def build_table(model: Small_LLM_Model) -> Dict[int, str]:
     with open(model.get_path_to_vocab_file(), encoding="utf-8") as f:
         ids = json.load(f).values()
     table = {i: model.decode([i]) for i in ids}
-    return {i: s for i, s in table.items() if s and "\ufffd" not in s}
+    return {i: s for i, s in table.items() if s and "�" not in s}
 
 
 def check_choice(text: str, choices: List[str]) -> str:
@@ -91,19 +91,19 @@ def check_string(text: str) -> str:
     return COMPLETE
 
 
-def check(kind: str, text: str, names: List[str]) -> str:
+def check(kind: str, text: str, choices: List[str]) -> str:
     """Apply the rule that matches the kind of value being written.
 
     Args:
-        kind: "name" for the function name, otherwise a parameter type.
+        kind: "choice" for a fixed list of values, otherwise a type.
         text: The text generated so far.
-        names: The function names (only used when kind is "name").
+        choices: The allowed values (only used when kind is "choice").
 
     Returns:
         COMPLETE, PARTIAL or INVALID.
     """
-    if kind == "name":
-        return check_choice(text, names)
+    if kind == "choice":
+        return check_choice(text, choices)
     if kind == "boolean":
         return check_choice(text, ["true", "false"])
     if kind == "integer":
@@ -114,7 +114,7 @@ def check(kind: str, text: str, names: List[str]) -> str:
 
 
 def generate(model: Small_LLM_Model, table: Dict[int, str], ids: List[int],
-             kind: str, names: List[str]) -> str:
+             kind: str, choices: List[str]) -> str:
     """Generate one value, one token at a time.
 
     At each step, every token the rules forbid gets a score of
@@ -124,8 +124,8 @@ def generate(model: Small_LLM_Model, table: Dict[int, str], ids: List[int],
         model: The LLM.
         table: Token id -> text.
         ids: The context so far; chosen tokens are appended to it.
-        kind: "name" for the function name, otherwise a parameter type.
-        names: The function names (only used when kind is "name").
+        kind: "choice" for a fixed list of values, otherwise a type.
+        choices: The allowed values (only used when kind is "choice").
 
     Returns:
         The generated text, without the character that ends it.
@@ -139,9 +139,9 @@ def generate(model: Small_LLM_Model, table: Dict[int, str], ids: List[int],
             if text is None:
                 scores[tok] = -np.inf
             elif any(text.startswith(s) for s in stops):
-                if check(kind, out, names) != COMPLETE:
+                if check(kind, out, choices) != COMPLETE:
                     scores[tok] = -np.inf
-            elif check(kind, out + text, names) == INVALID:
+            elif check(kind, out + text, choices) == INVALID:
                 scores[tok] = -np.inf
         best = int(np.argmax(scores))
         if scores[best] == -np.inf:
