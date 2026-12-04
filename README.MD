@@ -1,23 +1,58 @@
 *This project has been created as part of the 42 curriculum by hevieira.*
- 
+
 # Call Me Maybe
- 
+
 ## Description
- 
+
 This project turns natural-language requests into function calls. For
 "What is the sum of 2 and 3?" it does not answer 5; it outputs the
 function to call and its typed arguments:
- 
+
 ```json
 {"prompt": "What is the sum of 2 and 3?", "name": "fn_add_numbers", "parameters": {"a": 2.0, "b": 3.0}}
 ```
- 
+
 It uses the small Qwen/Qwen3-0.6B model with **constrained decoding**:
 tokens that would break the JSON or the schema are forbidden, so the
 output is always valid JSON, while the model still chooses the content.
- 
+
 ## Instructions
- 
+
+Requirements: Python 3.10+, [uv](https://docs.astral.sh/uv/), and internet
+access on the first run (the model, about 1.5 GB, is downloaded).
+
+### Installing on a 42 school computer
+
+The home folder is too small, so clone the project in `sgoinfre` and
+keep uv and all caches there:
+
+```
+curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/sgoinfre/$USER/.local/bin sh
+export PATH="/sgoinfre/$USER/.local/bin:$PATH"
+
+# run these in the project folder
+export HF_HOME="$PWD/.cache/huggingface"
+export UV_CACHE_DIR="$PWD/.cache/uv"
+export PIP_CACHE_DIR="$PWD/.cache/pip"
+
+make            # installs the dependencies (uv sync)
+make run
+```
+
+The `export` lines only last for the current terminal; run them again
+in a new one.
+
+### Installing on a personal computer
+
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+make            # installs the dependencies (uv sync)
+make run
+```
+
+### Makefile rules
+
 ```
 make install    # uv sync
 make run        # data/input/ -> data/output/function_calls.json
@@ -25,28 +60,25 @@ make lint       # flake8 + mypy
 make debug      # run under pdb
 make clean      # remove caches
 ```
- 
-On a 42 computer, clone the project in `sgoinfre` and keep the caches
-there: `export HF_HOME="$PWD/.cache/huggingface"`.
- 
+
 ## Example usage
- 
+
 ```
 uv run python -m src \
   --functions_definition data/input/functions_definition.json \
   --input data/input/function_calling_tests.json \
   --output data/output/function_calls.json
 ```
- 
+
 Input `[{"prompt": "Greet shrek"}]` gives
 `[{"prompt": "Greet shrek", "name": "fn_greet", "parameters": {"name": "shrek"}}]`.
- 
+
 ## Algorithm explanation
- 
+
 For each step, the model returns a score (logit) for each of its ~150,000
 tokens. Every token that would break the rules gets **-infinity**, then
 the highest remaining score (**argmax**) is taken.
- 
+
 1. At startup, every token id from the vocabulary file is decoded to its
    text (`build_table`), to know what each token would add.
 2. The model receives the function list, the request, and `{"name": "`.
@@ -60,9 +92,9 @@ the highest remaining score (**argmax**) is taken.
    value can only end when it is complete.
 6. Values are converted (`float` for number, `int` for integer) and
    written with `json.dump`, so the file is always valid JSON.
- 
+
 ## Design decisions
- 
+
 - One decoding loop (`generate`) and one small rule per kind of value.
 - Function names and enum values share the same rule: one value from a
   fixed list.
@@ -72,9 +104,9 @@ the highest remaining score (**argmax**) is taken.
 - The model runs on the CPU, so it behaves the same on every computer.
 - Pydantic validates the inputs; unknown types are treated as strings.
 - Every prompt gets an entry: if decoding fails, defaults are written.
- 
+
 ## Performance analysis
- 
+
 - **Reliability:** 100% valid JSON with the right keys and types,
   guaranteed by the decoding.
 - **Accuracy:** the right function every time on all test sets.
@@ -83,9 +115,9 @@ the highest remaining score (**argmax**) is taken.
   are model choices (a regex `34` instead of a pattern, a missing `/`)
   or values containing quotes, which are not supported.
 - **Speed:** about 1 min 45 s for 11 prompts on a 42 computer's CPU.
- 
+
 ## Challenges faced
- 
+
 - **Merged stop tokens** (`",`) made strings run on; fixed by matching
   stops by prefix.
 - **`null` numbers** came from a lost `return`; fixed with one `if` per
@@ -96,9 +128,9 @@ the highest remaining score (**argmax**) is taken.
   through `float()`.
 - **Regex content** is the model's weak spot; fixing it would mean
   tailoring the code to the examples, so it is a known limitation.
- 
+
 ## Testing strategy
- 
+
 - Answers checked by calling the real functions with the generated
   arguments, on the provided examples and on a second set of 11 prompts.
 - Reworded and edge-case prompts: empty, large numbers, special
@@ -106,10 +138,15 @@ the highest remaining score (**argmax**) is taken.
 - Error cases: missing or invalid input files, wrong structure, missing
   fields, empty lists, unwritable output; all give clear messages.
 - An `enum` parameter, renamed functions, and `make lint` / `mypy --strict`.
- 
+
 ## Resources
- 
+
 - [Qwen3-0.6B model card](https://huggingface.co/Qwen/Qwen3-0.6B)
 - [Efficient Guided Generation for LLMs (Willard & Louf, 2023)](https://arxiv.org/abs/2307.09702)
 - [Hugging Face: tokenizers summary](https://huggingface.co/docs/transformers/tokenizer_summary)
 - [Pydantic](https://docs.pydantic.dev/) and [uv](https://docs.astral.sh/uv/) documentation
+
+**Use of AI:** an AI assistant (Claude) was used to review the code
+against the subject, explain tokens, logits and constrained decoding,
+find bugs, propose simpler versions of the source files, and draft this
+README. Every change was reviewed, run and understood before being kept.
