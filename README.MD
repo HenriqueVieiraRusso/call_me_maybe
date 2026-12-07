@@ -60,7 +60,7 @@ packages and the model) is kept in `sgoinfre`.
 4. Install the dependencies and run (the first run downloads the model):
 
    ```
-   make
+   make install
    make run
    ```
 

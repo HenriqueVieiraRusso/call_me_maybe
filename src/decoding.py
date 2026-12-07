@@ -38,7 +38,7 @@ def build_table(model: Small_LLM_Model) -> Dict[int, str]:
     with open(model.get_path_to_vocab_file(), encoding="utf-8") as f:
         ids = json.load(f).values()
     table = {i: model.decode([i]) for i in ids}
-    return {i: s for i, s in table.items() if s and "�" not in s}
+    return {i: s for i, s in table.items() if s and "\ufffd" not in s}
 
 
 def check_choice(text: str, choices: List[str]) -> str:
@@ -68,8 +68,12 @@ def check_number(text: str, integer: bool) -> str:
     Returns:
         COMPLETE, PARTIAL or INVALID.
     """
-    whole = r"-?\d+" if integer else r"-?\d+(\.\d+)?"
-    start = r"-?\d*" if integer else r"-?(\d+\.?)?"
+    if integer:
+        whole = r"-?\d+"
+        start = r"-?\d*"
+    else:
+        whole = r"-?\d+(\.\d+)?"
+        start = r"-?(\d+\.?)?"
     if re.fullmatch(whole, text):
         return COMPLETE
     if re.fullmatch(start, text):
