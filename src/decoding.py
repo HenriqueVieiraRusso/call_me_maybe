@@ -68,12 +68,8 @@ def check_number(text: str, integer: bool) -> str:
     Returns:
         COMPLETE, PARTIAL or INVALID.
     """
-    if integer:
-        whole = r"-?\d+"
-        start = r"-?\d*"
-    else:
-        whole = r"-?\d+(\.\d+)?"
-        start = r"-?(\d+\.?)?"
+    whole = r"-?\d+" if integer else r"-?\d+(\.\d+)?"
+    start = r"-?\d*" if integer else r"-?(\d+\.?)?"
     if re.fullmatch(whole, text):
         return COMPLETE
     if re.fullmatch(start, text):
